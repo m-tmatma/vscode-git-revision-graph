@@ -466,9 +466,10 @@ async function showCompareChanges(
 // `from`/`to` aren't always commit hashes -- compareWithDefaultBranch passes
 // a branch name (e.g. "origin/main") and compareWithCurrentBranch passes
 // "HEAD", and truncating either to 7 characters produces a misleading
-// label (e.g. "origin/"). Only a real full hash gets shortened.
+// label (e.g. "origin/"). Only a real full hash (40 hex
+// digits for SHA-1, 64 for SHA-256) gets shortened.
 function shortRev(rev: string): string {
-  return /^[0-9a-f]{40}$/.test(rev) ? rev.slice(0, 7) : rev;
+  return /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(rev) ? rev.slice(0, 7) : rev;
 }
 
 async function openFileDiff(from: string, to: string, path: string): Promise<void> {
