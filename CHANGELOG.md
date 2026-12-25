@@ -3,6 +3,15 @@
 All notable changes to the "Git Revision Graph" extension are documented
 here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### Fixed
+
+- SHA-256 repositories: expanding a root commit (one with no parent) in
+  the log no longer fails with an "ambiguous argument" error, and
+  Compare/diff tab titles now show shortened commit hashes instead of
+  all 64 digits.
+
 ## 0.12.0
 
 ### Changed

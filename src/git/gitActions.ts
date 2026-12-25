@@ -102,7 +102,10 @@ export async function getLogEntries(cwd: string, rev: string, maxCount = 300): P
     });
 }
 
-const EMPTY_TREE_SHA = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+// Git's well-known empty-tree object. Its ID depends on the repository's
+// object format, and git only recognizes the one matching that format.
+const EMPTY_TREE_SHA1 = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+const EMPTY_TREE_SHA256 = '6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321';
 
 /**
  * The first parent of `hash`, or git's canonical empty-tree object if
@@ -111,11 +114,14 @@ const EMPTY_TREE_SHA = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
  * commit's first parent is what git itself treats as "the branch it was
  * merged into", so this matches `git show`'s own default diff for a
  * non-merge commit without special-casing merges here.
+ *
+ * `hash` must be a full (unabbreviated) hash: its length is what tells a
+ * SHA-256 repository (64 hex digits) from a SHA-1 one (40).
  */
 export async function getDiffBase(cwd: string, hash: string): Promise<string> {
   return runGitCapture(cwd, ['rev-parse', '--verify', '-q', `${hash}^`])
     .then((out) => out.trim())
-    .catch(() => EMPTY_TREE_SHA);
+    .catch(() => (hash.length === EMPTY_TREE_SHA256.length ? EMPTY_TREE_SHA256 : EMPTY_TREE_SHA1));
 }
 
 /**
