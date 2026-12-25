@@ -7,13 +7,12 @@ name: PR Labeler
 # unlabeled (it'll land in release.yml's catch-all "Other Changes" category).
 
 on:
-  # pull_request_target (not pull_request), since a fork PR's default
-  # GITHUB_TOKEN is downgraded to read-only under `pull_request` regardless
-  # of the `permissions:` block below, which would otherwise silently fail
-  # every gh pr edit call for a fork-originated PR. Safe here specifically
-  # because this job never checks out or executes any PR-supplied code --
-  # it only reads the trusted event payload's PR title string.
-  pull_request_target:
+  # pull_request (not pull_request_target): GitHub blocks
+  # pull_request_target on public repositories by default, which made every
+  # run end in startup_failure. The trade-off is that a fork PR's
+  # GITHUB_TOKEN is read-only here regardless of the `permissions:` block
+  # below, so the job skips fork PRs -- label those by hand.
+  pull_request:
     types: [opened, edited]
 
 permissions:
@@ -21,6 +20,7 @@ permissions:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Apply label from title prefix
